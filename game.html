@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shooting Game</title>
+  <style>
+    body { background: #111; color: #fff; text-align: center; font-family: Arial; }
+    #gameCanvas { background: #333; display: block; margin: 20px auto; }
+    #scoreboard { margin-top: 10px; font-size: 20px; }
+  </style>
+</head>
+<body>
+  <h1>🔥 Shooting Game</h1>
+  <canvas id="gameCanvas" width="600" height="400"></canvas>
+  <div id="scoreboard">Level: 1 | Score: 0</div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let score = 0;
+    let level = 1;
+    let player = { x: 280, y: 350, width: 40, height: 20 };
+    let bullets = [];
+    let enemies = [];
+
+    // Create enemies
+    function spawnEnemies(num) {
+      enemies = [];
+      for (let i = 0; i < num; i++) {
+        enemies.push({ x: Math.random() * 560, y: Math.random() * 200, width: 30, height: 20 });
+      }
+    }
+    spawnEnemies(5);
+
+    // Draw player
+    function drawPlayer() {
+      ctx.fillStyle = "cyan";
+      ctx.fillRect(player.x, player.y, player.width, player.height);
+    }
+
+    // Draw bullets
+    function drawBullets() {
+      ctx.fillStyle = "yellow";
+      bullets.forEach((b, i) => {
+        b.y -= 5;
+        ctx.fillRect(b.x, b.y, 5, 10);
+        if (b.y < 0) bullets.splice(i, 1);
+      });
+    }
+
+    // Draw enemies
+    function drawEnemies() {
+      ctx.fillStyle = "red";
+      enemies.forEach((e, i) => {
+        ctx.fillRect(e.x, e.y, e.width, e.height);
+        // Collision check
+        bullets.forEach((b, j) => {
+          if (b.x < e.x + e.width && b.x > e.x &&
+              b.y < e.y + e.height && b.y > e.y) {
+            enemies.splice(i, 1);
+            bullets.splice(j, 1);
+            score += 100;
+            updateScore();
+          }
+        });
+      });
+      // Next level if cleared
+      if (enemies.length === 0) {
+        level++;
+        spawnEnemies(level * 5);
+        score += 500; // bonus
+        updateScore();
+      }
+    }
+
+    // Update scoreboard
+    function updateScore() {
+      document.getElementById("scoreboard").innerText = `Level: ${level} | Score: ${score}`;
+    }
+
+    // Game loop
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawPlayer();
+      drawBullets();
+      drawEnemies();
+      requestAnimationFrame(gameLoop);
+    }
+    gameLoop();
+
+    // Controls
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" && player.x > 0) player.x -= 20;
+      if (e.key === "Arrow Up" && player.x < canvas.width - player.width) player.x += 20;
+      if (e.key === " ") bullets.push({ x: player.x + 18, y: player.y });
+    });
+  </script>
+</body>
+</html>
